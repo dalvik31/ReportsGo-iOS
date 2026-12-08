@@ -12,17 +12,21 @@ struct PrimaryIconButton: ButtonStyle {
     let iconName: String?
     let systemName: String?
     let isSecondaryButton: Bool?
+    let iconColor: Color
+
 
     init(
         title: String? = nil,
         iconName: String? = nil,
         systemName: String? = nil,
-        isSecondaryButton: Bool = false
+        isSecondaryButton: Bool = false,
+        iconColor: Color = .blue
     ) {
         self.title = title
         self.iconName = iconName
         self.systemName = systemName
         self.isSecondaryButton = isSecondaryButton
+        self.iconColor = iconColor
     }
 
     func makeBody(configuration: Configuration) -> some View {
@@ -32,6 +36,7 @@ struct PrimaryIconButton: ButtonStyle {
             iconName: iconName,
             systemName: systemName,
             isSecondaryButton: isSecondaryButton,
+            iconColor: iconColor
         )
     }
 
@@ -42,6 +47,7 @@ struct PrimaryIconButton: ButtonStyle {
         let iconName: String?
         let systemName: String?
         let isSecondaryButton: Bool?
+        let iconColor: Color
 
         var body: some View {
             content
@@ -82,7 +88,7 @@ struct PrimaryIconButton: ButtonStyle {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 15, height: 15)
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(iconColor)
                 }
             } else if let title {
                 Text(LocalizedStringKey(title))
@@ -91,13 +97,13 @@ struct PrimaryIconButton: ButtonStyle {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 15, height: 15)
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(iconColor)
             } else if let systemName {
                 Image(systemName: systemName)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 15, height: 15)
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(iconColor)
             } else {
                 configuration.label
             }

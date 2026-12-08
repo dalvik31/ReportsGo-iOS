@@ -5,6 +5,8 @@ struct Client: Identifiable, Codable {
     /// Igual que Android: las ventas sin cliente quedan bajo este id en
     /// `sales.client_legacy_id`. No es una fila real de la tabla `clients`.
     static let genericId = "Genérico"
+    
+    static let genericName = "Cliente de Contado"
 
     static var generic: Client {
         Client(id: genericId, name: genericId)
@@ -59,7 +61,7 @@ struct Client: Identifiable, Codable {
         case 0.8...1.0:
             return Color.red
         default:
-            return Color.red
+            return Color.PrimaryBlack
         }
     }
 

@@ -6,7 +6,9 @@ struct ClientsScreen: View {
     @State private var showingAddClient = false
     @State private var showingProfile: Bool = false
     @State private var clientToEdit: Client?
+    @State private var clientToDelete: Client?
     @State private var clientForPayment: Client?
+    @State private var errorMessage: String?
 
     var body: some View {
         VStack(spacing: 8) {
@@ -52,6 +54,35 @@ struct ClientsScreen: View {
                 .sheet(isPresented: $showingProfile) {
                     ProfileScreen()
                 }
+                .confirmationDialog(
+                    "¿Realmente deseas eliminar el cliente?",
+                    isPresented: Binding(
+                        get: { clientToDelete != nil },
+                        set: { if !$0 { clientToDelete = nil } }
+                    ),
+                    titleVisibility: .visible
+                ) {
+                    Button("Eliminar", role: .destructive) {
+                        if let clientToDelete {
+                            deleteClient(clientToDelete)
+                        }
+                        clientToDelete = nil
+                    }
+                    Button("Cancelar", role: .cancel) {
+                        clientToDelete = nil
+                    }
+                }
+                .alert(
+                    "Error",
+                    isPresented: Binding(
+                        get: { errorMessage != nil },
+                        set: { if !$0 { errorMessage = nil } }
+                    )
+                ) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(errorMessage ?? "")
+                }
                 .overlay {
                     if clientsViewModel.isLoading {
                         LoadingView()
@@ -65,35 +96,23 @@ struct ClientsScreen: View {
         HStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(Color.red)
+                    .fill(Color.primary)
                     .frame(width: 50, height: 50)
 
                 Image(systemName: "person.3.fill")
-                    .foregroundColor(.white)
+                    .foregroundColor(.PrimaryWhite)
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    Text(Client.genericId)
-                        .font(.subheadline)
-                        .foregroundColor(Color.PrimaryBlack)
+                    Text(
+                        Client.genericName
+                    )
+                    .font(.headline)
+                    .fontWeight(.bold)
+                    .foregroundColor(.primary)
 
-                    Text("General")
-                        .font(.caption2)
-                        .fontWeight(.bold)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(Color.red)
-                        .clipShape(Capsule())
                 }
-
-                Text(
-                    "\(clientsViewModel.genericTotalSold, format: .currency(code: "MXN"))"
-                )
-                .font(.headline)
-                .fontWeight(.bold)
-                .foregroundColor(.green)
             }
 
             Spacer()
@@ -114,14 +133,14 @@ struct ClientsScreen: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(client.clientFullName)
-                        .font(.subheadline)
+                        .font(.headline)
+                        .fontWeight(.bold)
                         .foregroundColor(Color.PrimaryBlack)
 
                     Text(
-                        "\(client.debt ?? 0, format: .currency(code: "MXN"))"
+                        "Deuda: \(client.debt ?? 0, format: .currency(code: "MXN"))"
                     )
-                    .font(.headline)
-                    .fontWeight(.bold)
+                    .font(.subheadline)
                     .foregroundColor(
                         client.getClientCreditLimitRiskColor()
                     )
@@ -130,18 +149,9 @@ struct ClientsScreen: View {
                 Spacer()
             }
             .contentShape(Rectangle())
-            .gesture(
-                LongPressGesture(minimumDuration: 0.45)
-                    .onEnded { _ in
-                        clientToEdit = client
-                    }
-                    .exclusively(
-                        before: TapGesture()
-                            .onEnded {
-                                clientForPayment = client
-                            }
-                    )
-            )
+            .onTapGesture {
+                clientForPayment = client
+            }
 
             if !client.clientPhoneNumber.isEmpty {
                 Button {
@@ -152,10 +162,35 @@ struct ClientsScreen: View {
                 .buttonStyle(
                     PrimaryIconButton(
                         systemName: "phone",
-                        isSecondaryButton: true
+                        isSecondaryButton: true,
+                        iconColor: .primary
                     )
                 )
                 .frame(width: 50, height: 50)
+            }
+        }
+        .swipeActions(edge: .trailing) {
+            Button(role: .destructive) {
+                clientToDelete = client
+            } label: {
+                Label("Eliminar", systemImage: "trash")
+            }
+
+            Button {
+                clientToEdit = client
+            } label: {
+                Label("Editar", systemImage: "pencil")
+            }
+            .tint(.blue)
+        }
+    }
+
+    private func deleteClient(_ client: Client) {
+        Task {
+            do {
+                try await clientsViewModel.deleteClient(client)
+            } catch {
+                errorMessage = error.localizedDescription
             }
         }
     }

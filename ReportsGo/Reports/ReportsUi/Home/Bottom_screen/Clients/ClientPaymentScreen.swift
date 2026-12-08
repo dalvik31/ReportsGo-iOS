@@ -30,11 +30,11 @@ struct ClientPaymentScreen: View {
                         if client.isGeneric {
                             ZStack {
                                 Circle()
-                                    .fill(Color.red)
+                                    .fill(.primary)
                                     .frame(width: 50, height: 50)
 
                                 Image(systemName: "person.3.fill")
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.PrimaryWhite)
                             }
                         } else {
                             AvatarView(
@@ -44,35 +44,30 @@ struct ClientPaymentScreen: View {
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
+                            
+                            
                             HStack(spacing: 8) {
-                                Text(client.clientFullName)
-                                    .font(.headline)
-
                                 if client.isGeneric {
-                                    Text("General")
-                                        .font(.caption2)
+                                    Text(Client.genericName)
+                                    .font(.headline)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.primary)
+                                }else{
+                                    Text(client.clientFullName)
+                                        .font(.headline)
                                         .fontWeight(.bold)
-                                        .foregroundColor(.white)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 2)
-                                        .background(Color.red)
-                                        .clipShape(Capsule())
+                                        .foregroundColor(Color.PrimaryBlack)
                                 }
+                               
                             }
 
-                            if client.isGeneric {
-                                Text(
-                                    "\(clientsViewModel.genericTotalSold, format: .currency(code: "MXN")) vendido"
-                                )
-                                .font(.subheadline)
-                                .fontWeight(.bold)
-                                .foregroundColor(.green)
-                            } else {
+                            if !client.isGeneric {
                                 Text(
                                     "Deuda: \(currentDebt, format: .currency(code: "MXN"))"
                                 )
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                
+                                .foregroundColor(client.getClientCreditLimitRiskColor())
                             }
                         }
                     }
