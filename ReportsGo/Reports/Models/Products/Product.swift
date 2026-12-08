@@ -1,11 +1,4 @@
-//
-//  OrderMain.swift
-//  ReportsGo
-//
-//  Created by Emmanuel Pacheco on 19/11/25.
-//
-
-import FirebaseDatabase
+import Foundation
 import SwiftUI
 
 struct Product: Identifiable, Codable {
@@ -34,34 +27,31 @@ struct Product: Identifiable, Codable {
     var especificaciones_otro: String? = ""
     var typeProduct: String? = ""
 
-    init?(snapshot: DataSnapshot) {
-        guard let value = snapshot.value as? [String: Any]
-        else {
-            return nil
-        }
-
-        // Optional fields handled outside the guard
-        let productId = value["productId"] as? String
-        let productDate = value["productDate"] as? String
-        let urlImage = value["urlImage"] as? String
-        let productName = value["productName"] as? String
-        let productDescription = value["productDescription"] as? String
-        let productType = value["productType"] as? String
-        let productPriceBuy = value["productPriceBuy"] as? Double
-        let productPriceSale = value["productPriceSale"] as? Double
-        let productCode = value["productCode"] as? String
-        let talla = value["talla"] as? String
-        let color = value["color"] as? String
-        let inStock = value["inStock"] as? Int
-        let productSize = value["productSize"] as? String
-        let productColor = value["productColor"] as? String
-        let productColorCode = value["productColorCode"] as? String
-        let tipo_de_empaque = value["tipo_de_empaque"] as? String
-        let especificaciones_otro = value["especificaciones_otro"] as? String
-        let typeProduct = value["typeProduct"] as? String
-
-        self.productId = productId
+    init(
+        productDate: String? = "",
+        productId: String? = "",
+        urlImage: String? = "",
+        productName: String? = "",
+        productDescription: String? = "",
+        productType: String? = "",
+        productPriceBuy: Double? = 0.0,
+        productPriceSale: Double? = 0.0,
+        productCode: String? = "",
+        productSize: String? = "",
+        productSizeNumeric: Bool? = false,
+        productColor: String? = "",
+        productColorCode: String? = "",
+        inStock: Int? = 0,
+        auxPrice: Double? = 0.0,
+        auxStock: Int? = 0,
+        talla: String? = "",
+        color: String? = "",
+        tipo_de_empaque: String? = "",
+        especificaciones_otro: String? = "",
+        typeProduct: String? = ""
+    ) {
         self.productDate = productDate
+        self.productId = productId
         self.urlImage = urlImage
         self.productName = productName
         self.productDescription = productDescription
@@ -69,12 +59,15 @@ struct Product: Identifiable, Codable {
         self.productPriceBuy = productPriceBuy
         self.productPriceSale = productPriceSale
         self.productCode = productCode
-        self.talla = talla
-        self.color = color
-        self.inStock = inStock
         self.productSize = productSize
+        self.productSizeNumeric = productSizeNumeric
         self.productColor = productColor
         self.productColorCode = productColorCode
+        self.inStock = inStock
+        self.auxPrice = auxPrice
+        self.auxStock = auxStock
+        self.talla = talla
+        self.color = color
         self.tipo_de_empaque = tipo_de_empaque
         self.especificaciones_otro = especificaciones_otro
         self.typeProduct = typeProduct
@@ -94,5 +87,4 @@ struct Product: Identifiable, Codable {
             return Color.gray
         }
     }
-
 }

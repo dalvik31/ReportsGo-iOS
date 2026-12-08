@@ -1,12 +1,9 @@
-//
-//  OrderMain.swift
-//  ReportsGo
-//
-//  Created by Emmanuel Pacheco on 19/11/25.
-//
+import Foundation
 
-import FirebaseDatabase
-
+/// Pedido individual sin depender de Firebase.
+/// Equivale a una fila de la tabla `order_items` de Supabase.
+/// `dateMillis` es el millis de creación del pedido (igual que en Android
+/// desde el 3 dic 2026); se fija al crear y no se toca al editar ni al mover.
 struct Order: Identifiable, Codable {
     var orderId: String? = ""
     var id: String {
@@ -24,6 +21,7 @@ struct Order: Identifiable, Codable {
     var orderSize: String? = ""
     var orderClientName: String? = ""
     var orderClientId: String? = ""
+    var dateMillis: Int64 = 0
 
     init() {
         self.orderId = ""
@@ -39,43 +37,6 @@ struct Order: Identifiable, Codable {
         self.orderSize = ""
         self.orderClientId = ""
         self.orderClientName = ""
+        self.dateMillis = 0
     }
-
-    init?(value: [String: Any]?) {
-        guard
-            let orderId = value?["orderId"] as? String,
-            let orderName = value?["orderName"] as? String,
-            let orderBuy = value?["orderBuy"] as? Bool,
-            let orderColor = value?["orderColor"] as? String,
-            let orderColorCode = value?["orderColorCode"] as? String,
-            let orderDescription = value?["orderDescription"] as? String,
-            let orderGender = value?["orderGender"] as? String,
-            let orderListId = value?["orderListId"] as? String,
-            let orderSeason = value?["orderSeason"] as? String,
-            let orderSizeNumeric = value?["orderSizeNumeric"] as? Bool,
-            let orderSize = value?["orderSize"] as? String
-      
-        else {
-            return nil
-        }
-        
-        let orderClientId = value?["orderClientId"] as? String
-        let orderClientName = value?["orderClientName"] as? String
-        
-        
-        self.orderId = orderId
-        self.orderName = orderName
-        self.orderBuy = orderBuy
-        self.orderColor = orderColor
-        self.orderColorCode = orderColorCode
-        self.orderDescription = orderDescription
-        self.orderGender = orderGender
-        self.orderListId = orderListId
-        self.orderSeason = OrderSeason(rawValue: orderSeason)
-        self.orderSizeNumeric = orderSizeNumeric
-        self.orderSize = orderSize
-        self.orderClientId = orderClientId
-        self.orderClientName = orderClientName
-    }
-
 }

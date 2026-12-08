@@ -1,17 +1,23 @@
-//
-//  OrderMain.swift
-//  ReportsGo
-//
-//  Created by Emmanuel Pacheco on 19/11/25.
-//
-
-import FirebaseDatabase
+import Foundation
 import SwiftUI
 
 struct Client: Identifiable, Codable {
+    /// Igual que Android: las ventas sin cliente quedan bajo este id en
+    /// `sales.client_legacy_id`. No es una fila real de la tabla `clients`.
+    static let genericId = "Genérico"
+
+    static var generic: Client {
+        Client(id: genericId, name: genericId)
+    }
+
+    var isGeneric: Bool {
+        id == Self.genericId
+    }
+
     var id: String? = ""
     var clientFullName: String {
         "\(self.name ?? "") \(self.lastNanme ?? "")"
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
     var clientPhoneNumber: String {
         self.phone ?? ""
@@ -24,20 +30,16 @@ struct Client: Identifiable, Codable {
     var name: String? = ""
     var phone: String? = ""
 
-    init?(snapshot: DataSnapshot) {
-        guard let value = snapshot.value as? [String: Any],
-            let id = value["id"] as? String,
-            let dateClient = value["dateClient"] as? String,
-            let debt = value["debt"] as? Float,
-            let detail = value["detail"] as? String,
-            let lastNanme = value["lastNanme"] as? String,
-            let limit = value["limit"] as? Float,
-            let name = value["name"] as? String,
-            let phone = value["phone"] as? String
-        else {
-            return nil
-        }
-
+    init(
+        id: String? = "",
+        dateClient: String? = "",
+        debt: Float? = 0,
+        detail: String? = "",
+        lastNanme: String? = "",
+        limit: Float? = 0.0,
+        name: String? = "",
+        phone: String? = ""
+    ) {
         self.id = id
         self.dateClient = dateClient
         self.debt = debt
@@ -46,9 +48,8 @@ struct Client: Identifiable, Codable {
         self.limit = limit
         self.name = name
         self.phone = phone
-
     }
-    
+
     func getClientCreditLimitRiskColor() -> Color {
         switch self.geProgressCreditLimit() {
         case 0.0001...0.4:
@@ -61,14 +62,55 @@ struct Client: Identifiable, Codable {
             return Color.red
         }
     }
-    
-    
-    func geProgressCreditLimit() -> Float {
-        var limitCredit: Float = 0.0
-        if ((self.debt ?? 0) > 0) {
-            limitCredit = (self.debt ?? 0) / (self.limit ?? 0)
-          }
-          return limitCredit
-      }
 
+    func geProgressCreditLimit() -> Float {
+        let debt = self.debt ?? 0
+        let limit = self.limit ?? 0
+
+        guard debt > 0, limit > 0 else { return 0 }
+        return debt / limit
+    }
+}
+
+/// Una fila del historial del cliente (tabla `sales`): venta o abono.
+struct ClientHistoryItem: Identifiable {
+    let id: String
+    let saleDateMillis: Int64
+    let saleDateDisplay: String
+    let productName: String
+    let productPriceSale: Double
+    let quantity: Int
+    let paymentType: String
+    let saleConcept: String
+
+    var isPayment: Bool {
+        paymentType == "PAY"
+    }
+
+    var title: String {
+        if isPayment {
+            return saleConcept.isEmpty ? "Sin concepto" : saleConcept
+        }
+        return productName.isEmpty ? "Venta" : productName
+    }
+
+    var amount: Double {
+        if isPayment || quantity <= 0 {
+            return productPriceSale
+        }
+        return productPriceSale * Double(quantity)
+    }
+
+    var paymentTypeText: String {
+        switch paymentType {
+        case "PAY":
+            return "Abono"
+        case "CREDIT":
+            return "Crédito"
+        case "CASH":
+            return "Contado"
+        default:
+            return "Venta"
+        }
+    }
 }

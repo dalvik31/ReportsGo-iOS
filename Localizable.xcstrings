@@ -1,13 +1,58 @@
 {
   "sourceLanguage" : "es-419",
   "strings" : {
+    "¿Quitar este producto del carrito?" : {
+
+    },
+    "¿Realmente deseas eliminar el cliente?" : {
+
+    },
+    "¿Realmente deseas eliminar el pedido?" : {
+
+    },
+    "¿Realmente deseas eliminar el producto?" : {
+
+    },
+    "¿Realmente deseas eliminar esta lista y sus pedidos?" : {
+
+    },
     "%@" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · Stock %lld" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Stock %2$lld"
+          }
+        }
+      }
+    },
+    "%@ vendido" : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld %%" : {
 
     },
     "%lld en existencia" : {
 
     },
     "%lld Orders" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22,6 +67,21 @@
           }
         }
       }
+    },
+    "%lld Pedidos" : {
+
+    },
+    "%lld seleccionados" : {
+
+    },
+    "Abonar" : {
+
+    },
+    "Abono" : {
+
+    },
+    "Abono realizado" : {
+
     },
     "Accept" : {
       "localizations" : {
@@ -39,6 +99,27 @@
         }
       }
     },
+    "Actualizar" : {
+
+    },
+    "Agrega productos para generar la venta" : {
+
+    },
+    "Apellidos" : {
+
+    },
+    "Buscar cliente" : {
+
+    },
+    "Buscar producto" : {
+
+    },
+    "Cambiar" : {
+
+    },
+    "Cambiar foto" : {
+
+    },
     "Cancel" : {
       "localizations" : {
         "en" : {
@@ -54,6 +135,15 @@
           }
         }
       }
+    },
+    "Cancelar" : {
+
+    },
+    "Carrito" : {
+
+    },
+    "Cerrar" : {
+
     },
     "CheckEmail" : {
       "localizations" : {
@@ -71,6 +161,15 @@
         }
       }
     },
+    "Cliente" : {
+
+    },
+    "Cliente no seleccionado" : {
+
+    },
+    "Clientes" : {
+
+    },
     "Clients" : {
       "localizations" : {
         "en" : {
@@ -86,6 +185,18 @@
           }
         }
       }
+    },
+    "Código" : {
+
+    },
+    "Color" : {
+
+    },
+    "Comprado" : {
+
+    },
+    "Concepto" : {
+
     },
     "ConfirmSignOut" : {
       "localizations" : {
@@ -103,7 +214,37 @@
         }
       }
     },
+    "Contado" : {
+
+    },
+    "Continuar" : {
+
+    },
+    "Continuar de contado" : {
+
+    },
+    "Crear lista" : {
+
+    },
+    "CreateList" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Create list"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear lista"
+          }
+        }
+      }
+    },
     "createOrderTitle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -119,13 +260,39 @@
         }
       }
     },
+    "Crédito" : {
+
+    },
+    "Descripción" : {
+
+    },
+    "Desde" : {
+
+    },
+    "Detalles" : {
+
+    },
+    "Deuda %@ · Límite %@" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deuda %1$@ · Límite %2$@"
+          }
+        }
+      }
+    },
+    "Deuda actual" : {
+
+    },
+    "Deuda: %@" : {
+
+    },
     "done" : {
 
     },
-    "Edit" : {
-
-    },
     "Edit %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -140,6 +307,30 @@
           }
         }
       }
+    },
+    "Editar" : {
+
+    },
+    "Editar cliente" : {
+
+    },
+    "Editar pedido" : {
+
+    },
+    "Editar producto" : {
+
+    },
+    "Eliminar" : {
+
+    },
+    "Eliminar cliente" : {
+
+    },
+    "Eliminar pedido" : {
+
+    },
+    "Eliminar producto" : {
+
     },
     "Email" : {
       "extractionState" : "manual",
@@ -174,6 +365,12 @@
           }
         }
       }
+    },
+    "En progreso" : {
+
+    },
+    "En progreso (%lld)" : {
+
     },
     "enterEmail" : {
       "localizations" : {
@@ -223,7 +420,30 @@
         }
       }
     },
+    "Estado" : {
+
+    },
     "fall" : {
+
+    },
+    "FashionSeason" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Season"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporada"
+          }
+        }
+      }
+    },
+    "Finanzas" : {
 
     },
     "ForgotPassword" : {
@@ -242,6 +462,30 @@
         }
       }
     },
+    "General" : {
+
+    },
+    "Generar venta" : {
+
+    },
+    "Genérico" : {
+
+    },
+    "Género" : {
+
+    },
+    "Guardar" : {
+
+    },
+    "Hasta" : {
+
+    },
+    "Hecha" : {
+
+    },
+    "Hechas (%lld)" : {
+
+    },
     "Hello, %@" : {
       "localizations" : {
         "en" : {
@@ -257,6 +501,12 @@
           }
         }
       }
+    },
+    "Historial" : {
+
+    },
+    "Información" : {
+
     },
     "inProgress" : {
 
@@ -278,6 +528,15 @@
         }
       }
     },
+    "Inventario" : {
+
+    },
+    "La venta excede el crédito" : {
+
+    },
+    "La venta quedará registrada en el cliente Genérico." : {
+
+    },
     "last access" : {
       "localizations" : {
         "en" : {
@@ -293,6 +552,12 @@
           }
         }
       }
+    },
+    "Límite de crédito" : {
+
+    },
+    "Listo" : {
+
     },
     "Loading..." : {
       "localizations" : {
@@ -310,7 +575,20 @@
         }
       }
     },
+    "Monto a abonar" : {
+
+    },
+    "Mover" : {
+
+    },
+    "Mover a" : {
+
+    },
+    "Mover pedidos" : {
+
+    },
     "nameDescription" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -327,6 +605,7 @@
       }
     },
     "nameOrder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -341,6 +620,27 @@
           }
         }
       }
+    },
+    "No seleccionaste un cliente" : {
+
+    },
+    "Nombre" : {
+
+    },
+    "Nombre(s)" : {
+
+    },
+    "Nueva lista" : {
+
+    },
+    "Nuevo cliente" : {
+
+    },
+    "Nuevo pedido" : {
+
+    },
+    "Nuevo producto" : {
+
     },
     "o" : {
       "extractionState" : "manual",
@@ -358,6 +658,9 @@
           }
         }
       }
+    },
+    "OK" : {
+
     },
     "Orders" : {
       "localizations" : {
@@ -392,6 +695,9 @@
         }
       }
     },
+    "Pagar" : {
+
+    },
     "Password" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -409,6 +715,24 @@
         }
       }
     },
+    "Pedido" : {
+
+    },
+    "Pedidos" : {
+
+    },
+    "Precio de compra" : {
+
+    },
+    "Precio de venta" : {
+
+    },
+    "Producto" : {
+
+    },
+    "Productos" : {
+
+    },
     "Products" : {
       "localizations" : {
         "en" : {
@@ -424,6 +748,9 @@
           }
         }
       }
+    },
+    "Quitar" : {
+
     },
     "ResetEmailSent" : {
       "localizations" : {
@@ -473,7 +800,36 @@
         }
       }
     },
+    "seasonSpring" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spring - Summer"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primavera - Verano"
+          }
+        }
+      }
+    },
     "seasonUnknown" : {
+
+    },
+    "Selecciona" : {
+
+    },
+    "Seleccionar cliente" : {
+
+    },
+    "Seleccionar foto" : {
+
+    },
+    "Seleccionar producto" : {
 
     },
     "SendVerificationEmail" : {
@@ -577,10 +933,46 @@
         }
       }
     },
+    "Sin cliente" : {
+
+    },
+    "Sin cliente (Genérico)" : {
+
+    },
+    "Sin movimientos" : {
+
+    },
+    "Sin ventas en este rango" : {
+
+    },
     "spring" : {
 
     },
+    "Talla" : {
+
+    },
+    "Talla numérica" : {
+
+    },
+    "Teléfono" : {
+
+    },
+    "Temporada" : {
+
+    },
+    "Tipo de transacción" : {
+
+    },
+    "Total a pagar" : {
+
+    },
     "unknown" : {
+
+    },
+    "Venta registrada" : {
+
+    },
+    "x%lld" : {
 
     }
   },

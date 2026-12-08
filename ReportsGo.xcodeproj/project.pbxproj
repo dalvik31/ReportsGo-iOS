@@ -14,6 +14,8 @@
 		5710A85F2EC46254008E125F /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 5710A85E2EC46254008E125F /* FirebaseAuth */; };
 		5710A8612EC46254008E125F /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 5710A8602EC46254008E125F /* FirebaseDatabase */; };
 		5710A8632EC46254008E125F /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 5710A8622EC46254008E125F /* FirebaseFirestore */; };
+		57412C182F8715F5007A82B5 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 57412C172F8715F5007A82B5 /* Lottie */; settings = {ATTRIBUTES = (Required, ); }; };
+		57A9C82A30C77FDB00D4C40D /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 57A9C82930C77FDB00D4C40D /* Supabase */; };
 		57B2BA7C2ECE61B800206F4F /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 57B2BA7B2ECE61B800206F4F /* FirebaseCore */; };
 		57BBBB6D2EC79385004FFF7F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 57BBBB6C2EC79385004FFF7F /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
@@ -78,8 +80,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				57A9C82A30C77FDB00D4C40D /* Supabase in Frameworks */,
 				5710A85B2EC4603B008E125F /* FirebaseAnalytics in Frameworks */,
 				5710A85F2EC46254008E125F /* FirebaseAuth in Frameworks */,
+				57412C182F8715F5007A82B5 /* Lottie in Frameworks */,
 				570023172EC8D169007085EE /* GoogleSignInSwift in Frameworks */,
 				5710A8612EC46254008E125F /* FirebaseDatabase in Frameworks */,
 				5710A8632EC46254008E125F /* FirebaseFirestore in Frameworks */,
@@ -163,6 +167,9 @@
 				570023142EC8D169007085EE /* GoogleSignIn */,
 				570023162EC8D169007085EE /* GoogleSignInSwift */,
 				57B2BA7B2ECE61B800206F4F /* FirebaseCore */,
+				57412C172F8715F5007A82B5 /* Lottie */,
+				57412C192F8715F5007A82B5 /* Lottie-Dynamic */,
+				57A9C82930C77FDB00D4C40D /* Supabase */,
 			);
 			productName = DalvikNotes;
 			productReference = 57C6B7702EC3BBF6003CBE1D /* ReportsGo.app */;
@@ -250,6 +257,8 @@
 			packageReferences = (
 				5710A8592EC4603B008E125F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				578F371F2EC8D08B00AECA11 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				57412C162F8715F5007A82B5 /* XCRemoteSwiftPackageReference "lottie-ios" */,
+				57A9C82830C77FDB00D4C40D /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 57C6B7712EC3BBF6003CBE1D /* Products */;
@@ -651,12 +660,28 @@
 				minimumVersion = 12.5.0;
 			};
 		};
+		57412C162F8715F5007A82B5 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.6.0;
+			};
+		};
 		578F371F2EC8D08B00AECA11 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 9.0.0;
+			};
+		};
+		57A9C82830C77FDB00D4C40D /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				branch = 2.5.1;
+				kind = branch;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -696,6 +721,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5710A8592EC4603B008E125F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		57412C172F8715F5007A82B5 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 57412C162F8715F5007A82B5 /* XCRemoteSwiftPackageReference "lottie-ios" */;
+			productName = Lottie;
+		};
+		57412C192F8715F5007A82B5 /* Lottie-Dynamic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 57412C162F8715F5007A82B5 /* XCRemoteSwiftPackageReference "lottie-ios" */;
+			productName = "Lottie-Dynamic";
+		};
+		57A9C82930C77FDB00D4C40D /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 57A9C82830C77FDB00D4C40D /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
 		};
 		57B2BA7B2ECE61B800206F4F /* FirebaseCore */ = {
 			isa = XCSwiftPackageProductDependency;

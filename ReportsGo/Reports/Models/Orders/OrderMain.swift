@@ -1,13 +1,10 @@
-//
-//  OrderMain.swift
-//  ReportsGo
-//
-//  Created by Emmanuel Pacheco on 19/11/25.
-//
-
-import FirebaseDatabase
+import Foundation
 import SwiftUI
 
+/// Lista de pedidos ("main order") sin depender de Firebase.
+/// Equivale a una fila de la tabla `order_mains` de Supabase, con sus
+/// pedidos individuales ya cargados en `orderLists` (tabla `order_items`),
+/// igual que llegaban anidados desde Firebase Database.
 struct OrderMain: Identifiable, Codable {
     var orderId: String? = ""
     var id: String {
@@ -29,40 +26,6 @@ struct OrderMain: Identifiable, Codable {
         self.orderSeason = OrderSeason.UNKNOWN
     }
 
-    init?(snapshot: DataSnapshot) {
-        guard let value = snapshot.value as? [String: Any],
-            let orderId = value["orderId"] as? String,
-            let nameOrder = value["nameOrder"] as? String,
-            let dateOrder = value["dateOrder"] as? String,
-            let orderDate = value["orderDate"] as? String,
-            let orderStatus = value["orderStatus"] as? String,
-            let orderSeason = value["orderSeason"] as? String
-        else {
-            return nil
-        }
-
-        self.orderId = orderId
-        self.nameOrder = nameOrder
-        self.dateOrder = dateOrder
-        self.orderDate = orderDate
-        self.orderStatus = OrderStatus(rawValue: orderStatus)
-        self.orderSeason = OrderSeason(rawValue: orderSeason)
-
-        if let orderListsDict = value["orderLists"] as? [String: Any] {
-            var parsedOrders: [Order] = []
-            for (_, v) in orderListsDict {
-                if let dict = v as? [String: Any],
-                    let order = Order(value: dict)
-                {
-                    parsedOrders.append(order)
-                }
-            }
-            self.orderLists = parsedOrders
-        } else {
-            self.orderLists = []
-        }
-    }
-
     func getOrderProgress() -> Float {
         let completed = self.orderLists.filter { $0.orderBuy ?? false }.count
         let total = self.orderLists.count
@@ -80,5 +43,4 @@ struct OrderMain: Identifiable, Codable {
             return Color.gray
         }
     }
-
 }

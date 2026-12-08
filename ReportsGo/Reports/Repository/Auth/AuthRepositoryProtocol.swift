@@ -9,12 +9,13 @@ import FirebaseAuth
 
 // Authentication repository protocol
 protocol AuthRepositoryProtocol {
-    func getCurrentUser() -> User?
-    func signInWithEmail(email: String, password: String) async throws -> User
-    func signUpWithEmail(email: String, password: String) async throws -> User
+    func getCurrentUser() async -> AppUser?
+    func signInWithEmail(email: String, password: String) async throws -> AppUser
+    func signUpWithEmail(email: String, password: String) async throws -> AppUser
     func signOut() async throws
     func sendEmailVerification() async throws
-    func signInWithGoogle() async throws -> User
+    func signInWithGoogle() async throws -> AppUser
+    
     /*
      func signInWithApple(onCompletion: @escaping (Result<User, Error>) -> Void)
    
