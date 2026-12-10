@@ -13,6 +13,7 @@ struct ClientPaymentScreen: View {
     @State private var concept = ""
     @State private var history: [ClientHistoryItem] = []
     @State private var isLoadingHistory = false
+    @State private var isLoadingSaving = false
     @State private var isSaving = false
     @State private var successMessage: String?
     @State private var errorMessage: String?
@@ -76,23 +77,26 @@ struct ClientPaymentScreen: View {
 
                 if !client.isGeneric {
                     Section("Abono") {
-                        TextField("Monto a abonar", text: $amount)
-                            .keyboardType(.decimalPad)
-
-                        TextField("Concepto", text: $concept)
-
-                        Button {
-                            registerAbono()
-                        } label: {
-                            if isSaving {
+                        if isLoadingSaving {
+                            HStack {
+                                Spacer()
                                 ProgressView()
-                                    .frame(maxWidth: .infinity)
-                            } else {
-                                Text("Abonar")
-                                    .frame(maxWidth: .infinity)
+                                Spacer()
                             }
+                        } else {
+                            TextField("Monto a abonar", text: $amount)
+                                .keyboardType(.decimalPad)
+
+                            TextField("Concepto", text: $concept)
+                            
+                            Button("Abonar") {
+                                registerAbono()
+                            }
+                            .buttonStyle(PrimaryButton())
+                            .disabled(amount.isEmpty)
                         }
-                        .disabled(isSaving)
+                     
+            
                     }
                 }
 
@@ -190,6 +194,7 @@ struct ClientPaymentScreen: View {
         }
 
         isSaving = true
+        isLoadingSaving = true
 
         Task {
             do {
@@ -209,6 +214,7 @@ struct ClientPaymentScreen: View {
             }
 
             isSaving = false
+            isLoadingSaving = false
         }
     }
 

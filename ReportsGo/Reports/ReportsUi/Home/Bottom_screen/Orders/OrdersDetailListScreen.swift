@@ -55,6 +55,11 @@ struct OrdersDetailListScreen: View {
                         order: order,
                         isSelected: selectedOrderIds.contains(order.id)
                     )
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(
+                        EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
+                    )
                     .contentShape(Rectangle())
                     .gesture(
                         LongPressGesture(minimumDuration: 0.45)
@@ -90,6 +95,21 @@ struct OrdersDetailListScreen: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
+            .overlay {
+                if currentMainOrder.orderLists.isEmpty {
+                    VStack(spacing: 16) {
+                        Image("ic_vector_empty_orders")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 220)
+
+                        Text("No tienes pedidos en esta lista")
+                            .font(.headline)
+                            .foregroundColor(.secondary)
+                    }
+                    .padding()
+                }
+            }
         }
         .navigationTitle("\(currentMainOrder.orderLists.count) Pedidos")
         .navigationBarTitleDisplayMode(.inline)

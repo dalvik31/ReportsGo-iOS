@@ -10,10 +10,17 @@ struct OrderScreen: View {
 
     @State private var name: String
     @State private var orderDescription: String
-    @State private var size: String
+    @State private var selectedSizes: [String]
     @State private var isSizeNumeric: Bool
-    @State private var color: String
-    @State private var colorCode: String
+    @State private var selectedColors: [SelectedColor]
+    @State private var customColor = ""
+
+    private struct SelectedColor: Identifiable, Hashable {
+        let name: String
+        let code: String
+
+        var id: String { name }
+    }
     @State private var gender: String
     @State private var buy: Bool
     @State private var selectedClientId: String
@@ -47,13 +54,43 @@ struct OrderScreen: View {
         self.orderToEdit = orderToEdit
         _name = State(initialValue: orderToEdit?.orderName ?? "")
         _orderDescription = State(initialValue: orderToEdit?.orderDescription ?? "")
-        _size = State(initialValue: orderToEdit?.orderSize ?? "")
+        _selectedSizes = State(
+            initialValue: Self.parseList(orderToEdit?.orderSize)
+        )
         _isSizeNumeric = State(initialValue: orderToEdit?.orderSizeNumeric ?? false)
-        _color = State(initialValue: orderToEdit?.orderColor ?? "")
-        _colorCode = State(initialValue: orderToEdit?.orderColorCode ?? "")
+        _selectedColors = State(
+            initialValue: Self.parseColors(
+                names: orderToEdit?.orderColor,
+                codes: orderToEdit?.orderColorCode
+            )
+        )
         _gender = State(initialValue: orderToEdit?.orderGender ?? "")
         _buy = State(initialValue: orderToEdit?.orderBuy ?? false)
         _selectedClientId = State(initialValue: orderToEdit?.orderClientId ?? "")
+    }
+
+    private static func parseList(_ value: String?) -> [String] {
+        (value ?? "")
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    private static func parseColors(
+        names: String?,
+        codes: String?
+    ) -> [SelectedColor] {
+        let colorNames = parseList(names)
+        let colorCodes = (codes ?? "")
+            .split(separator: ",", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+        return colorNames.enumerated().map { index, name in
+            SelectedColor(
+                name: name,
+                code: index < colorCodes.count ? colorCodes[index] : ""
+            )
+        }
     }
 
     var body: some View {
@@ -79,7 +116,7 @@ struct OrderScreen: View {
                 }
 
                 Section("Pedido") {
-                    TextField("Nombre", text: $name)
+                    TextField("¿Qué pidieron?", text: $name)
                     TextField(
                         "Descripción",
                         text: $orderDescription,
@@ -89,40 +126,70 @@ struct OrderScreen: View {
 
                     Toggle("Talla numérica", isOn: $isSizeNumeric)
                         .onChange(of: isSizeNumeric) { _ in
-                            size = ""
+                            selectedSizes = []
                         }
 
-                    Picker("Talla", selection: $size) {
-                        Text("Selecciona").tag("")
-                        ForEach(sizeOptions, id: \.self) { option in
-                            Text(option).tag(option)
-                        }
-                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Tallas")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
 
-                    HStack {
-                        TextField("Color", text: $color)
-
-                        Menu {
-                            ForEach(
-                                Array(zip(colorNames, colorCodes)),
-                                id: \.0
-                            ) { option in
-                                Button {
-                                    color = option.0
-                                    colorCode = option.1
-                                } label: {
-                                    Label(option.0, systemImage: "circle.fill")
+                        LazyVGrid(
+                            columns: [
+                                GridItem(.adaptive(minimum: 90), spacing: 8)
+                            ],
+                            spacing: 8
+                        ) {
+                            ForEach(sizeOptions, id: \.self) { option in
+                                pill(
+                                    title: option,
+                                    isSelected: selectedSizes.contains(option)
+                                ) {
+                                    toggleSize(option)
                                 }
                             }
-                        } label: {
-                            Circle()
-                                .fill(Color(orderHex: colorCode))
-                                .overlay {
-                                    Circle().stroke(Color.secondary.opacity(0.4))
-                                }
-                                .frame(width: 28, height: 28)
                         }
                     }
+                    .padding(.vertical, 4)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Colores")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+
+                        LazyVGrid(
+                            columns: [
+                                GridItem(.adaptive(minimum: 90), spacing: 8)
+                            ],
+                            spacing: 8
+                        ) {
+                            ForEach(colorOptions) { option in
+                                pill(
+                                    title: option.name,
+                                    isSelected: selectedColors.contains { $0.name == option.name },
+                                    colorCode: option.code
+                                ) {
+                                    toggleColor(option)
+                                }
+                            }
+                        }
+
+                        HStack {
+                            TextField("Otro color", text: $customColor)
+
+                            Button("Agregar") {
+                                addCustomColor()
+                            }
+                            .disabled(
+                                customColor
+                                    .trimmingCharacters(
+                                        in: .whitespacesAndNewlines
+                                    )
+                                    .isEmpty
+                            )
+                        }
+                    }
+                    .padding(.vertical, 4)
 
                     Picker("Género", selection: $gender) {
                         Text("Selecciona").tag("")
@@ -197,7 +264,88 @@ struct OrderScreen: View {
     }
 
     private var sizeOptions: [String] {
-        options(isSizeNumeric ? numericSizes : sizes, including: size)
+        let base = isSizeNumeric ? numericSizes : sizes
+        return base + selectedSizes.filter { !base.contains($0) }
+    }
+
+    private var colorOptions: [SelectedColor] {
+        let predefined = zip(colorNames, colorCodes).map {
+            SelectedColor(name: $0.0, code: $0.1)
+        }
+        return predefined + selectedColors.filter { selected in
+            !predefined.contains { $0.name == selected.name }
+        }
+    }
+
+    private func pill(
+        title: String,
+        isSelected: Bool,
+        colorCode: String? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if let colorCode {
+                    Circle()
+                        .fill(Color(orderHex: colorCode))
+                        .overlay {
+                            Circle()
+                                .stroke(Color.secondary.opacity(0.4))
+                        }
+                        .frame(width: 14, height: 14)
+                }
+
+                Text(title)
+                    .font(.subheadline)
+                    .lineLimit(1)
+
+                if isSelected {
+                    Image(systemName: "xmark")
+                        .font(.caption2)
+                        .fontWeight(.bold)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .foregroundColor(isSelected ? .white : .primary)
+            .background(
+                isSelected ? Color.accentColor : Color.secondary.opacity(0.15)
+            )
+            .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func toggleSize(_ size: String) {
+        if let index = selectedSizes.firstIndex(of: size) {
+            selectedSizes.remove(at: index)
+        } else {
+            selectedSizes.append(size)
+        }
+    }
+
+    private func toggleColor(_ color: SelectedColor) {
+        if let index = selectedColors.firstIndex(where: {
+            $0.name == color.name
+        }) {
+            selectedColors.remove(at: index)
+        } else {
+            selectedColors.append(color)
+        }
+    }
+
+    private func addCustomColor() {
+        let name = customColor.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+        guard !name.isEmpty else { return }
+
+        let color = SelectedColor(name: name, code: "")
+        if !selectedColors.contains(where: { $0.name == color.name }) {
+            selectedColors.append(color)
+        }
+        customColor = ""
     }
 
     private var genderOptions: [String] {
@@ -215,15 +363,13 @@ struct OrderScreen: View {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanDescription = orderDescription
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanColor = color.trimmingCharacters(in: .whitespacesAndNewlines)
-
         guard !cleanName.isEmpty,
               !cleanDescription.isEmpty,
-              !size.isEmpty,
-              !cleanColor.isEmpty,
+              !selectedSizes.isEmpty,
+              !selectedColors.isEmpty,
               !gender.isEmpty
         else {
-            errorMessage = "Completa nombre, descripción, talla, color y género."
+            errorMessage = "Completa nombre, descripción, al menos una talla, un color y género."
             return
         }
 
@@ -236,10 +382,14 @@ struct OrderScreen: View {
         order.orderListId = mainOrder.orderId ?? ""
         order.orderName = cleanName
         order.orderDescription = cleanDescription
-        order.orderSize = size
+        order.orderSize = selectedSizes.joined(separator: ", ")
         order.orderSizeNumeric = isSizeNumeric
-        order.orderColor = cleanColor
-        order.orderColorCode = colorCode
+        order.orderColor = selectedColors
+            .map(\.name)
+            .joined(separator: ", ")
+        order.orderColorCode = selectedColors
+            .map(\.code)
+            .joined(separator: ", ")
         order.orderGender = gender
         order.orderBuy = buy
         order.orderSeason = orderToEdit?.orderSeason ?? mainOrder.orderSeason

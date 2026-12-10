@@ -102,6 +102,9 @@
     "Agrega productos para generar la venta" : {
 
     },
+    "Agregar" : {
+
+    },
     "Apellidos" : {
 
     },
@@ -164,6 +167,9 @@
     "Cliente no seleccionado" : {
 
     },
+    "Cliente: %@" : {
+
+    },
     "Clientes" : {
 
     },
@@ -187,6 +193,9 @@
 
     },
     "Color" : {
+
+    },
+    "Colores" : {
 
     },
     "Comprado" : {
@@ -618,6 +627,12 @@
     "No seleccionaste un cliente" : {
 
     },
+    "No tienes listas de pedidos" : {
+
+    },
+    "No tienes pedidos en esta lista" : {
+
+    },
     "Nombre" : {
 
     },
@@ -688,6 +703,9 @@
           }
         }
       }
+    },
+    "Otro color" : {
+
     },
     "Pagar" : {
 
@@ -936,6 +954,9 @@
     "Sin movimientos" : {
 
     },
+    "Sin resultados para \"%@\"" : {
+
+    },
     "Sin ventas en este rango" : {
 
     },
@@ -946,6 +967,9 @@
 
     },
     "Talla numérica" : {
+
+    },
+    "Tallas" : {
 
     },
     "Teléfono" : {

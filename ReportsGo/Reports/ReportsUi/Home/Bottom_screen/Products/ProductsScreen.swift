@@ -5,11 +5,35 @@ struct ProductsScreen: View {
     @State private var showingAddProduct = false
     @State private var showingProfile: Bool = false
     @State private var productToEdit: Product?
+    @State private var searchText = ""
+
+    private var filteredProducts: [Product] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return productsViewModel.products }
+
+        return productsViewModel.products.filter {
+            ($0.productName ?? "").folding(
+                options: [.diacriticInsensitive, .caseInsensitive],
+                locale: .current
+            ).contains(
+                query.folding(
+                    options: [.diacriticInsensitive, .caseInsensitive],
+                    locale: .current
+                )
+            )
+        }
+    }
 
     var body: some View {
         VStack(spacing: 8) {
             NavigationView {
                 ScrollView {
+                    if filteredProducts.isEmpty && !searchText.isEmpty {
+                        Text("Sin resultados para \"\(searchText)\"")
+                            .foregroundColor(.secondary)
+                            .padding(.top, 24)
+                    }
+
                     LazyVGrid(
                         columns: [
                             GridItem(.flexible(), spacing: 10),
@@ -17,7 +41,7 @@ struct ProductsScreen: View {
                         ],
                         spacing: 0
                     ) {
-                        ForEach(productsViewModel.products) { product in
+                        ForEach(filteredProducts) { product in
                             ProductItem(product: product)
                                 .onTapGesture {
                                     productToEdit = product
@@ -25,6 +49,7 @@ struct ProductsScreen: View {
                         }
                     }.padding(.horizontal, 10)
                 }
+                .searchable(text: $searchText, prompt: "Buscar producto")
                 .navigationTitle("Productos")
                 .navigationBarItems(
                     trailing: HStack(spacing: 24) {
@@ -69,3 +94,4 @@ struct ProductsScreen: View {
         }
     }
 }
+

@@ -25,13 +25,23 @@ struct OrdersMainSreen: View {
 
                 List {
                     ForEach(filteredOrders) { orderMain in
-                        NavigationLink(
-                            destination: OrdersDetailListScreen(
-                                mainOrder: orderMain
-                            )
-                        ) {
+                        ZStack {
                             OrderMainItem(orderMain: orderMain)
+
+                            NavigationLink(
+                                destination: OrdersDetailListScreen(
+                                    mainOrder: orderMain
+                                )
+                            ) {
+                                EmptyView()
+                            }
+                            .opacity(0)
                         }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(
+                            EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
+                        )
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 mainOrderToDelete = orderMain
@@ -53,6 +63,21 @@ struct OrdersMainSreen: View {
                             }
                             .tint(.green)
                         }
+                    }
+                }
+                .overlay {
+                    if filteredOrders.isEmpty {
+                        VStack(spacing: 16) {
+                            Image("ic_vector_empty_main_orders")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 220)
+
+                            Text("No tienes listas de pedidos")
+                                .font(.headline)
+                                .foregroundColor(.secondary)
+                        }
+                        .padding()
                     }
                 }
 

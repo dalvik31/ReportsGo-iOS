@@ -9,17 +9,58 @@ struct ClientsScreen: View {
     @State private var clientToDelete: Client?
     @State private var clientForPayment: Client?
     @State private var errorMessage: String?
+    @State private var searchText = ""
+
+    private var filteredClients: [Client] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return clientsViewModel.clients }
+
+        return clientsViewModel.clients.filter {
+            $0.clientFullName.folding(
+                options: [.diacriticInsensitive, .caseInsensitive],
+                locale: .current
+            ).contains(
+                query.folding(
+                    options: [.diacriticInsensitive, .caseInsensitive],
+                    locale: .current
+                )
+            )
+        }
+    }
+
+    private var showsGenericClient: Bool {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return true }
+
+        return Client.genericName.folding(
+            options: [.diacriticInsensitive, .caseInsensitive],
+            locale: .current
+        ).contains(
+            query.folding(
+                options: [.diacriticInsensitive, .caseInsensitive],
+                locale: .current
+            )
+        )
+    }
 
     var body: some View {
         VStack(spacing: 8) {
             NavigationView {
                 List {
-                    genericClientRow
+                    if showsGenericClient {
+                        genericClientRow
+                    }
 
-                    ForEach(clientsViewModel.clients) { client in
+                    ForEach(filteredClients) { client in
                         clientRow(client)
                     }
+
+                    if filteredClients.isEmpty && !showsGenericClient {
+                        Text("Sin resultados para \"\(searchText)\"")
+                            .foregroundColor(.secondary)
+                    }
                 }
+                .searchable(text: $searchText, prompt: "Buscar cliente")
                 .navigationTitle("Clientes")
                 .navigationBarItems(
                     trailing: HStack(spacing: 24) {
