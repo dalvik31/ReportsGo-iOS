@@ -1,26 +1,26 @@
-//
-//  Extensionts.swift
-//  DalvikNotes
-//
-//  Created by Emmanuel Pacheco on 13/11/25.
-//
-
 import SwiftUI
 
 struct PrimaryButton: ButtonStyle {
+    var isCompact: Bool = false
+
     func makeBody(configuration: Configuration) -> some View {
-        PrimaryButtonBody(configuration: configuration)
+        PrimaryButtonBody(
+            configuration: configuration,
+            isCompact: isCompact
+        )
     }
 
     private struct PrimaryButtonBody: View {
         @Environment(\.isEnabled) private var isEnabled
         let configuration: Configuration
+        let isCompact: Bool
 
         var body: some View {
             configuration.label
-                .padding()
-                .font(.headline)
-                .frame(maxWidth: .infinity)
+                .padding(.vertical, isCompact ? 8 : 16)
+                .padding(.horizontal, isCompact ? 14 : 16)
+                .font(isCompact ? .subheadline : .headline)
+                .frame(maxWidth: isCompact ? nil : .infinity)
                 .background(backgroundColor)
                 .foregroundStyle(foregroundColor)
                 .cornerRadius(10)

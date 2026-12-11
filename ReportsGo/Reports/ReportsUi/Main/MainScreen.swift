@@ -80,7 +80,13 @@ struct MainScreen: App {
             ).environmentObject(financesViewModel).environmentObject(
                 salesViewModel
             ).onOpenURL { url in
-                GIDSignIn.sharedInstance.handle(url)
+                if url.host == "reset-password" {
+                    Task {
+                        await authViewModel.handlePasswordResetURL(url)
+                    }
+                } else {
+                    GIDSignIn.sharedInstance.handle(url)
+                }
             }
         }
     }

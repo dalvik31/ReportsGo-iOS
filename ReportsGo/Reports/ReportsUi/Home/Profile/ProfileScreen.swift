@@ -5,12 +5,14 @@
 //  Created by Emmanuel Pacheco on 18/11/25.
 //
 
+import StoreKit
 import SwiftUI
-import FirebaseAuth
 
 struct ProfileScreen: View {
     @EnvironmentObject var authViewModel: AuthenticationViewModel
-    @State private var showSignOutConfirmation = false
+    @Environment(\.openURL) private var openURL
+    @StateObject private var donationManager = DonationManager()
+    @State private var showDonationOptions = false
 
     var body: some View {
         VStack{
@@ -88,26 +90,78 @@ struct ProfileScreen: View {
             .padding(.horizontal)
             
             Spacer()
+
+            VStack(spacing: 12) {
+                Button {
+                    if let url = URL(
+                        string: "mailto:eeph31@gmail.com?subject=ReportsGo"
+                    ) {
+                        openURL(url)
+                    }
+                } label: {
+                    Label("Contáctame", systemImage: "envelope")
+                }
+                .buttonStyle(SecondaryButton())
+
+                Button {
+                    showDonationOptions = true
+                } label: {
+                    Label("Donar", systemImage: "heart.fill")
+                }
+                .buttonStyle(PrimaryButton())
+                .disabled(
+                    donationManager.isLoading
+                        || donationManager.isPurchasing
+                        || donationManager.products.isEmpty
+                )
+            }
+            .padding(.horizontal)
             
             Button("SignOut") {
-                Task {
-                    showSignOutConfirmation = true
-                }
+                signOut()
             }.buttonStyle(PrimaryButton())
                 .padding()
                 .padding(.bottom, 40)
-                .confirmationDialog(
-                    "ConfirmSignOut",
-                    isPresented: $showSignOutConfirmation,
-                    titleVisibility: .visible
-                ) {
-                 
-                    Button("Accept") {
-                        signOut()
-                    }
-                }
+        
         }
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await donationManager.loadProducts()
+        }
+        .confirmationDialog(
+            "Apoya el desarrollo de ReportsGo",
+            isPresented: $showDonationOptions,
+            titleVisibility: .visible
+        ) {
+            ForEach(donationManager.products, id: \.id) { product in
+                Button("\(product.displayName) · \(product.displayPrice)") {
+                    Task {
+                        await donationManager.donate(product)
+                    }
+                }
+            }
+
+            Button("Cancelar", role: .cancel) {}
+        }
+        .alert(
+            "¡Gracias por tu apoyo!",
+            isPresented: $donationManager.showThanks
+        ) {
+            Button("Aceptar", role: .cancel) {}
+        } message: {
+            Text("Tu donación ayuda a seguir mejorando ReportsGo.")
+        }
+        .alert(
+            "Donación",
+            isPresented: Binding(
+                get: { donationManager.errorMessage != nil },
+                set: { if !$0 { donationManager.errorMessage = nil } }
+            )
+        ) {
+            Button("Aceptar", role: .cancel) {}
+        } message: {
+            Text(donationManager.errorMessage ?? "")
+        }
     }
     
     private var userName: String {

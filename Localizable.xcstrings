@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "es-419",
   "strings" : {
+    "¡Gracias por tu apoyo!" : {
+
+    },
+    "¿Qué pidieron?" : {
+
+    },
     "¿Quitar este producto del carrito?" : {
 
     },
@@ -43,9 +49,6 @@
 
     },
     "%lld %%" : {
-
-    },
-    "%lld en existencia" : {
 
     },
     "%lld Orders" : {
@@ -96,6 +99,9 @@
         }
       }
     },
+    "Aceptar" : {
+
+    },
     "Actualizar" : {
 
     },
@@ -106,6 +112,9 @@
 
     },
     "Apellidos" : {
+
+    },
+    "Apoya el desarrollo de ReportsGo" : {
 
     },
     "Buscar cliente" : {
@@ -204,7 +213,11 @@
     "Concepto" : {
 
     },
+    "Confirmar contraseña" : {
+
+    },
     "ConfirmSignOut" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -219,6 +232,9 @@
           }
         }
       }
+    },
+    "Contáctame" : {
+
     },
     "Contado" : {
 
@@ -292,6 +308,12 @@
 
     },
     "Deuda: %@" : {
+
+    },
+    "Donación" : {
+
+    },
+    "Donar" : {
 
     },
     "done" : {
@@ -468,9 +490,6 @@
         }
       }
     },
-    "Generar venta" : {
-
-    },
     "Genérico" : {
 
     },
@@ -478,6 +497,9 @@
 
     },
     "Guardar" : {
+
+    },
+    "Guardar contraseña" : {
 
     },
     "Hasta" : {
@@ -538,6 +560,9 @@
 
     },
     "La venta quedará registrada en el cliente Genérico." : {
+
+    },
+    "Las contraseñas no coinciden." : {
 
     },
     "last access" : {
@@ -637,6 +662,9 @@
 
     },
     "Nombre(s)" : {
+
+    },
+    "Nueva contraseña" : {
 
     },
     "Nueva lista" : {
@@ -984,10 +1012,16 @@
     "Total a pagar" : {
 
     },
+    "Tu donación ayuda a seguir mejorando ReportsGo." : {
+
+    },
     "unknown" : {
 
     },
     "Venta registrada" : {
+
+    },
+    "Ventas" : {
 
     },
     "x%lld" : {

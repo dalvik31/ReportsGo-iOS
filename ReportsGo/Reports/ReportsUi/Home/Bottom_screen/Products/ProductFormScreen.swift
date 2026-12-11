@@ -20,6 +20,8 @@ struct ProductFormScreen: View {
     @State private var stock: String
     @State private var code: String
     @State private var selectedPhoto: PhotosPickerItem?
+    @State private var showingPhotoPicker = false
+    @State private var showingScanner = false
     @State private var imageData: Data?
     @State private var isSaving = false
     @State private var showingDeleteConfirmation = false
@@ -75,7 +77,9 @@ struct ProductFormScreen: View {
                 Section {
                     productImage
 
-                    PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                    Button {
+                        showingPhotoPicker = true
+                    } label: {
                         Label(
                             productToEdit == nil && imageData == nil
                                 ? "Seleccionar foto"
@@ -83,6 +87,15 @@ struct ProductFormScreen: View {
                             systemImage: "photo"
                         )
                     }
+                    .buttonStyle(PrimaryButton())
+                    .listRowInsets(
+                        EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)
+                    )
+                    .photosPicker(
+                        isPresented: $showingPhotoPicker,
+                        selection: $selectedPhoto,
+                        matching: .images
+                    )
                 }
 
                 Section("Producto") {
@@ -143,18 +156,35 @@ struct ProductFormScreen: View {
                     TextField("Inventario", text: $stock)
                         .keyboardType(.numberPad)
 
-                    TextField("Código", text: $code)
-                        .keyboardType(.numberPad)
+                    HStack {
+                        TextField("Código", text: $code)
+
+                        Button {
+                            showingScanner = true
+                        } label: {
+                            Image(systemName: "barcode.viewfinder")
+                                .font(.title2)
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(!BarcodeScannerView.isAvailable)
+                    }
                 }
 
                 if productToEdit != nil {
-                    Section {
-                        Button("Eliminar producto", role: .destructive) {
+                        Button("Eliminar producto") {
                             showingDeleteConfirmation = true
                         }
+                        .buttonStyle(PrimaryButton())
+                        .listRowBackground(Color.clear)
+
                         .disabled(isSaving)
-                    }
                 }
+            }
+            .sheet(isPresented: $showingScanner) {
+                BarcodeScannerView { scannedCode in
+                    code = scannedCode
+                }
+                .ignoresSafeArea()
             }
             .navigationTitle(productToEdit == nil ? "Nuevo producto" : "Editar producto")
             .navigationBarTitleDisplayMode(.inline)

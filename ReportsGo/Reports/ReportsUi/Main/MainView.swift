@@ -6,11 +6,12 @@
 //
 
 import SwiftUI
-import FirebaseAuth
 
 struct MainView: View {
     @EnvironmentObject var authViewModel: AuthenticationViewModel
     @EnvironmentObject var ordersMainViewModel: OrdersMainViewModel
+    @State private var newPassword: String = ""
+    @State private var confirmPassword: String = ""
     
         
     private var isPersistedLogin: Bool {
@@ -21,7 +22,9 @@ struct MainView: View {
         NavigationStack {
        
             Group {
-                if authViewModel.state == .signedIn ||
+                if authViewModel.isCheckingSession {
+                    LoadingView()
+                } else if authViewModel.state == .signedIn ||
                     (isPersistedLogin && authViewModel.currentUser != nil) {
                     HomeScreen()
                 } else {
@@ -37,14 +40,55 @@ struct MainView: View {
                 LoadingView()
             }
         }
-        .alert(item: errorBinding) { authError in
-            Alert(
-                title: Text("Error"),
-                message: Text(
-                    authError.errorDescription ?? "An unknown error occurred"
-                ),
-                dismissButton: .default(Text("Accept"))
-            )
+        .sheet(isPresented: $authViewModel.showNewPasswordForm) {
+            VStack(spacing: 16) {
+                Text("Nueva contraseña")
+                    .font(.title2)
+                    .fontWeight(.bold)
+
+                SecureField("Nueva contraseña", text: $newPassword)
+                    .textContentType(.newPassword)
+                    .padding()
+                    .background(Color.gray.opacity(0.1))
+                    .cornerRadius(10)
+
+                SecureField("Confirmar contraseña", text: $confirmPassword)
+                    .textContentType(.newPassword)
+                    .padding()
+                    .background(Color.gray.opacity(0.1))
+                    .cornerRadius(10)
+
+                if !confirmPassword.isEmpty && newPassword != confirmPassword {
+                    Text("Las contraseñas no coinciden.")
+                        .font(.footnote)
+                        .foregroundColor(.red)
+                }
+
+                if let error = authViewModel.error {
+                    Text(error.localizedDescription)
+                        .font(.footnote)
+                        .foregroundColor(.red)
+                        .multilineTextAlignment(.center)
+                }
+
+                Button("Guardar contraseña") {
+                    Task {
+                        let updated = await authViewModel.updatePassword(newPassword)
+                        if updated {
+                            newPassword = ""
+                            confirmPassword = ""
+                        }
+                    }
+                }
+                .buttonStyle(PrimaryButton())
+                .disabled(
+                    newPassword.count < 6
+                        || newPassword != confirmPassword
+                        || authViewModel.isLoading
+                )
+            }
+            .padding()
+            .presentationDetents([.medium])
         }
         .alert(item: orderErrorBinding) { OrdersError in
             Alert(
@@ -58,16 +102,6 @@ struct MainView: View {
     }
         
    
-    private var errorBinding: Binding<IdentifiableError?> {
-        Binding<IdentifiableError?>(
-            get: {
-                guard let error = authViewModel.error else { return nil }
-    
-                return IdentifiableError(error: error)
-            },
-            set: { _ in authViewModel.error = nil }
-        )
-    }
     
     private var orderErrorBinding: Binding<IdentifiableOrderError?> {
         Binding<IdentifiableOrderError?>(

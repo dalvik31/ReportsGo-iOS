@@ -5,6 +5,8 @@
 //  Created by Emmanuel Pacheco on 13/11/25.
 //
 
+import AuthenticationServices
+import CryptoKit
 import SwiftUI
 
 struct AccountScreen: View {
@@ -16,11 +18,12 @@ struct AccountScreen: View {
     @FocusState private var emailIsFocused: Bool
     @FocusState private var passwordIsFocused: Bool
     @EnvironmentObject var authViewModel: AuthenticationViewModel
+    @State private var appleNonce: String = ""
     
     var body: some View {
+        ScrollView {
         VStack(spacing: 0) {
-            Spacer()
-            
+
             VStack(spacing: 5) {
                 Image(.logo)
                     .resizable()
@@ -54,6 +57,7 @@ struct AccountScreen: View {
                 HStack {
                     Spacer()
                     Button {
+                        resetPasswordEmail = email
                         showResetPasswordAlert = true
                     } label: {
                         Text("ForgotPassword")
@@ -63,14 +67,32 @@ struct AccountScreen: View {
                 }
                 .padding(.bottom, 20)
                 
-                // Error Display
-                /*if let error = authViewModel.error {
-                 Text(error.localizedDescription)
-                 .font(.footnote)
-                 .foregroundColor(.red)
-                 .padding(.bottom, 12)
-                 .transition(.opacity)
-                 }*/
+                // Mensajes de error e info (banner suave)
+                if let error = authViewModel.error {
+                    AuthBanner(
+                        message: error.localizedDescription,
+                        systemImage: "exclamationmark",
+                        color: .red
+                    )
+                    .padding(.bottom, 12)
+                    .transition(.opacity)
+                }
+                
+                if let infoMessage = authViewModel.infoMessage {
+                    AuthBanner(
+                        message: infoMessage,
+                        systemImage: "checkmark",
+                        color: .green,
+                        actionTitle: authViewModel.pendingConfirmation
+                            ? "Reenviar correo"
+                            : nil
+                    ) {
+                        Task {
+                            await authViewModel.sendEmailVerification()
+                        }
+                    }
+                    .padding(.bottom, 12)
+                }
                 
                 // Sign In Button
                 Button("SignIn") {
@@ -81,7 +103,7 @@ struct AccountScreen: View {
                 .padding(.bottom, 15)
                 
                 Button("SignUp") {
-                    print("Button tapped!")
+                    signUp()
                 }
                 .buttonStyle(SecondaryButton())
                 .disabled(email.isEmpty || password.isEmpty)
@@ -141,10 +163,9 @@ struct AccountScreen: View {
             .padding(.vertical, 30)
             .padding(.horizontal)
             
-            // Social Login Options - Centered in remaining space
-            Spacer()
-            
-            Button("SignUp") {
+            // Social Login Options
+
+            Button("SignInWithGoogle") {
                 Task { await signInWithGoogle() }
             }
             .buttonStyle(
@@ -153,8 +174,23 @@ struct AccountScreen: View {
                     iconName: "GoogleIcon"
                 )
             )
-            .disabled(email.isEmpty || password.isEmpty)
-            .padding()
+            .disabled(authViewModel.isLoading)
+            .padding(.horizontal)
+            .padding(.top)
+
+            SignInWithAppleButton(.signIn) { request in
+                appleNonce = UUID().uuidString
+                request.requestedScopes = [.fullName, .email]
+                request.nonce = sha256(appleNonce)
+            } onCompletion: { result in
+                handleAppleSignIn(result)
+            }
+            .signInWithAppleButtonStyle(.black)
+            .frame(height: 50)
+            .cornerRadius(10)
+            .disabled(authViewModel.isLoading)
+            .padding(.horizontal)
+            .padding(.top, 12)
             
         
             /*Button("SignUp") {
@@ -164,10 +200,11 @@ struct AccountScreen: View {
              .disabled(email.isEmpty || password.isEmpty)*/
             
             //SocialLoginView()
-            
-            Spacer()
         }
         .padding(.horizontal)
+        .padding(.vertical, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
         .alert("ResetPassword", isPresented: $showResetPasswordAlert) {
             TextField("enterEmail", text: $resetPasswordEmail)
                 .autocapitalization(.none)
@@ -177,8 +214,12 @@ struct AccountScreen: View {
             
             Button("ResetPassword") {
                 Task {
-                    //await authViewModel.sendPasswordReset(email: resetPasswordEmail)
-                    showPasswordResetConfirmation = true
+                    let sent = await authViewModel.sendPasswordReset(
+                        email: resetPasswordEmail
+                    )
+                    if sent {
+                        showPasswordResetConfirmation = true
+                    }
                 }
             }
         } message: {
@@ -213,23 +254,85 @@ struct AccountScreen: View {
     
     private func signUp() {
         Task {
-            do {
-                /*  try await authViewModel.signUp(
-                 email: email,
-                 password: password
-                 )*/
-            } catch {
-                // Error handling is already done in the ViewModel
-            }
+            await authViewModel.signUp(email: email, password: password)
         }
     }
     
     private func signInWithGoogle() async {
         await authViewModel.login(with: .signInWithGoogle)
     }
+
+    private func handleAppleSignIn(_ result: Result<ASAuthorization, Error>) {
+        switch result {
+        case .success(let authorization):
+            guard let credential = authorization.credential
+                    as? ASAuthorizationAppleIDCredential,
+                  let identityToken = credential.identityToken,
+                  let idToken = String(data: identityToken, encoding: .utf8)
+            else {
+                return
+            }
+            Task {
+                await authViewModel.signInWithApple(
+                    idToken: idToken,
+                    nonce: appleNonce
+                )
+            }
+        case .failure:
+            // Cancelado por el usuario o error de Apple: no mostrar nada.
+            break
+        }
+    }
+
+    private func sha256(_ input: String) -> String {
+        let hash = SHA256.hash(data: Data(input.utf8))
+        return hash.map { String(format: "%02x", $0) }.joined()
+    }
 }
 
 
+
+struct AuthBanner: View {
+    let message: String
+    let systemImage: String
+    let color: Color
+    var actionTitle: String? = nil
+    var action: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(.white)
+                .frame(width: 20, height: 20)
+                .background(color)
+                .clipShape(Circle())
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundColor(color)
+                    .multilineTextAlignment(.leading)
+
+                if let actionTitle, let action {
+                    Button(actionTitle) {
+                        action()
+                    }
+                    .font(.footnote)
+                    .fontWeight(.semibold)
+                    .foregroundColor(color)
+                    .underline()
+                }
+            }
+
+            Spacer()
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.opacity(0.10))
+        .cornerRadius(12)
+    }
+}
 
 struct Login_Previews: PreviewProvider {
     static var previews: some View {

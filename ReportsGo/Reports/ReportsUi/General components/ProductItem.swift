@@ -1,128 +1,109 @@
-//
-//  AvatarView.swift
-//  ReportsGo
-//
-//  Created by Emmanuel Pacheco on 21/11/25.
-//
-
 import SwiftUI
 
 struct ProductItem: View {
     let product: Product
- 
-    
+
+    private var productColor: Color {
+        if let code = product.productColorCode, !code.isEmpty {
+            return Color(code)
+        }
+        return .gray
+    }
+
+    private var detailText: String {
+        let size = product.talla?.isEmpty == false
+            ? (product.talla ?? "")
+            : (product.productSize ?? "")
+        let color = product.productColor?.isEmpty == false
+            ? (product.productColor ?? "")
+            : (product.color ?? "")
+        let gender = product.productType ?? ""
+
+        return [size, color, gender]
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(product.getInStockBackground())
-                    .frame(width: 8, height: 8)
-
-                Text(
-                    "\(product.inStock ?? 0) en existencia"
+        VStack(alignment: .leading, spacing: 8) {
+            Color.clear
+                .aspectRatio(4 / 5, contentMode: .fit)
+                .background(
+                    LinearGradient(
+                        colors: [
+                            productColor.opacity(0.35),
+                            productColor.opacity(0.12)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                 )
-                .font(.caption)
-                .foregroundColor(.gray)
-
-                Spacer()
-            }
-            .padding(.top, 16)
-            .padding(.leading, 4)
-            .padding(.bottom, 8)
-
-            AsyncImage(
-                url: URL(string: product.urlImage ?? "")
-            ) { phase in
-                switch phase {
-                case .empty:
-                    ProgressView().frame(
-                        maxWidth: .infinity
-                    )
-                    .frame(height: 140)
-                case .success(let image):
-                    image
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(
-                            minWidth: 0,
-                            maxWidth: .infinity,
-                            minHeight: 0
-                        ).frame(height: 140)
-
-                        .clipShape(
-                            UnevenRoundedRectangle(
-                                cornerRadii: .init(
-                                    topLeading: 20,
-                                    topTrailing: 20
-                                )
-                            )
-                        )
-                case .failure:
-                    VStack {
-                        Image(
-                            systemName:
-                                "cart"
-                        )
-                        .resizable()
-                        .scaledToFit()
-
-                        .frame(height: 40)
-                        .foregroundColor(.secondary)
-
+                .overlay {
+                    AsyncImage(url: URL(string: product.urlImage ?? "")) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .scaledToFill()
+                        case .failure:
+                            Image(systemName: "cart")
+                                .font(.largeTitle)
+                                .foregroundColor(.secondary)
+                        default:
+                            ProgressView()
+                        }
                     }
-                    .frame(
-                        maxWidth: .infinity
-                    ).frame(
-                        height: 140
-                    ).background(
-                        Color.secondary.opacity(0.1)
-                    ).clipShape(
-                        UnevenRoundedRectangle(
-                            topLeadingRadius: 20,
-                            bottomLeadingRadius: 0,
-                            bottomTrailingRadius: 0,
-                            topTrailingRadius: 20
-                        )
-                    )
-
-                @unknown default:
-                    EmptyView()
                 }
-            }
-            VStack {
+                .overlay(alignment: .topLeading) {
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(product.getInStockBackground())
+                            .frame(width: 7, height: 7)
+
+                        Text("\(product.inStock ?? 0)")
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(8)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    Text(
+                        "\(product.productPriceSale ?? 0, format: .currency(code: "MXN"))"
+                    )
+                    .font(.subheadline)
+                    .fontWeight(.bold)
+                    .foregroundColor(Color.PrimaryWhite)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.PrimaryBlack, in: Capsule())
+                    .padding(10)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+
+            VStack(alignment: .leading, spacing: 1) {
                 Text(product.productName ?? "")
                     .font(.headline)
-                    .foregroundColor(Color.PrimaryWhite)
-                    .frame(
-                        maxWidth: .infinity,
-                        alignment: .topLeading
-                    ).padding(.leading, 5).padding(.top, 4)
+                    .lineLimit(2)
 
-                Spacer()
-
-                Text(
-                    "\(product.productPriceSale ?? 0, format: .currency(code: "MXN"))"
-                )
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundColor(Color.PrimaryWhite)
-                .padding(.trailing, 5)
-                .padding(.bottom, 4)
-                .frame(
-                    maxWidth: .infinity,
-                    alignment: .trailing
-                )
+        
             }
-
-            .background(Color.PrimaryBlack)
-
+            .padding(.horizontal, 2)
         }
-        .background(Color.clear)
-        .cornerRadius(12)
-
-        .frame(
-            maxWidth: .infinity,
-            alignment: .topLeading
+        .padding(10)
+        .background(
+            LinearGradient(
+                colors: [
+                    productColor.opacity(0.22),
+                    productColor.opacity(0.08)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: 24)
         )
+        .padding(.bottom, 10)
     }
 }

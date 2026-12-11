@@ -5,16 +5,20 @@
 //  Created by Emmanuel Pacheco on 21/11/25.
 //
 
-import FirebaseAuth
+import Foundation
 
 // Authentication repository protocol
 protocol AuthRepositoryProtocol {
     func getCurrentUser() async -> AppUser?
     func signInWithEmail(email: String, password: String) async throws -> AppUser
-    func signUpWithEmail(email: String, password: String) async throws -> AppUser
+    func signUpWithEmail(email: String, password: String) async throws -> AppUser?
     func signOut() async throws
     func sendEmailVerification() async throws
     func signInWithGoogle() async throws -> AppUser
+    func signInWithApple(idToken: String, nonce: String) async throws -> AppUser
+    func sendPasswordReset(email: String) async throws
+    func sessionFromURL(_ url: URL) async throws
+    func updatePassword(_ newPassword: String) async throws
     
     /*
      func signInWithApple(onCompletion: @escaping (Result<User, Error>) -> Void)

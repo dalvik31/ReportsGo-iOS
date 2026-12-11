@@ -29,26 +29,87 @@ final class AuthRepository: AuthRepositoryProtocol {
             let session = try await client.auth.signIn(email: email, password: password)
             return appUser(from: session.user, providerOverride: "email")
         } catch {
-            throw AuthError.signInFailed(description: error.localizedDescription)
+            let message = error.localizedDescription
+            if message.localizedCaseInsensitiveContains("invalid login credentials") {
+                throw AuthError.signInFailed(
+                    description: "El correo o la contraseña no coinciden."
+                )
+            }
+            throw AuthError.signInFailed(description: message)
         }
     }
 
-    func signUpWithEmail(email: String, password: String) async throws -> AppUser {
+    func signUpWithEmail(email: String, password: String) async throws -> AppUser? {
         do {
             let response = try await client.auth.signUp(email: email, password: password)
             pendingVerificationEmail = email
             // Si el proyecto exige confirmar el correo, signUp no deja
             // sesión: la cuenta existe pero hay que confirmarla primero.
             guard response.session != nil else {
-                throw AuthError.signUpFailed(
-                    description: "Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión."
-                )
+                // Cuenta creada, falta confirmar el correo.
+                return nil
             }
             return appUser(from: response.user, providerOverride: "email")
         } catch let authError as AuthError {
             throw authError
         } catch {
-            throw AuthError.signUpFailed(description: error.localizedDescription)
+            let message = error.localizedDescription
+            if message.localizedCaseInsensitiveContains("already registered")
+                || message.localizedCaseInsensitiveContains("already exists") {
+                throw AuthError.signUpFailed(
+                    description: "Ese correo ya tiene una cuenta. Inicia sesión."
+                )
+            }
+            if message.localizedCaseInsensitiveContains("password") {
+                throw AuthError.signUpFailed(
+                    description: "La contraseña debe tener al menos 6 caracteres."
+                )
+            }
+            throw AuthError.signUpFailed(description: message)
+        }
+    }
+
+    func signInWithApple(idToken: String, nonce: String) async throws -> AppUser {
+        do {
+            let session = try await client.auth.signInWithIdToken(
+                credentials: OpenIDConnectCredentials(
+                    provider: .apple,
+                    idToken: idToken,
+                    nonce: nonce
+                )
+            )
+            return appUser(from: session.user, providerOverride: "apple")
+        } catch {
+            throw AuthError.signInFailed(description: error.localizedDescription)
+        }
+    }
+
+    func sendPasswordReset(email: String) async throws {
+        do {
+            try await client.auth.resetPasswordForEmail(
+                email,
+                redirectTo: URL(string: "myapp://reset-password")
+            )
+        } catch {
+            throw AuthError.signInFailed(description: error.localizedDescription)
+        }
+    }
+
+    func sessionFromURL(_ url: URL) async throws {
+        do {
+            _ = try await client.auth.session(from: url)
+        } catch {
+            throw AuthError.signInFailed(description: error.localizedDescription)
+        }
+    }
+
+    func updatePassword(_ newPassword: String) async throws {
+        do {
+            _ = try await client.auth.update(
+                user: UserAttributes(password: newPassword)
+            )
+        } catch {
+            throw AuthError.signInFailed(description: error.localizedDescription)
         }
     }
 

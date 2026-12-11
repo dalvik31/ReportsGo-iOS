@@ -21,16 +21,13 @@ struct SalesScreen: View {
         NavigationView {
             VStack(spacing: 12) {
                 clientRow
-
-                Button {
+                
+                Button("Seleccionar producto") {
                     showingProductPicker = true
-                } label: {
-                    Label("Seleccionar producto", systemImage: "cart.badge.plus")
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButton())
                 .padding(.horizontal)
-
+                
                 if salesViewModel.cartItems.isEmpty {
                     Spacer()
                     Image(systemName: "cart")
@@ -71,10 +68,11 @@ struct SalesScreen: View {
 
                         Spacer()
 
+                        
                         Button("Pagar") {
                             startPayment()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryButton(isCompact: true))
                         .controlSize(.large)
                         .disabled(salesViewModel.isSaving)
                     }
@@ -82,7 +80,7 @@ struct SalesScreen: View {
                     .background(Color.secondary.opacity(0.12))
                 }
             }
-            .navigationTitle("Generar venta")
+            .navigationTitle("Ventas")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
@@ -263,7 +261,7 @@ struct SalesScreen: View {
                 showingClientPicker = true
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "person.crop.circle.badge.plus")
+                    Image(systemName: "person.fill")
                         .font(.system(size: 30))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Buscar cliente")
@@ -440,11 +438,13 @@ private struct ClientPickerView: View {
     var body: some View {
         NavigationStack {
             List {
-                Button {
+
+                Button("Sin cliente (Genérico)") {
                     onSelect(nil)
-                } label: {
-                    Label("Sin cliente (Genérico)", systemImage: "person.2")
                 }
+                .buttonStyle(PrimaryButton())
+             
+                
 
                 ForEach(filteredClients, id: \.id) { client in
                     Button {

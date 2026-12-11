@@ -9,6 +9,10 @@ class AuthenticationViewModel: ObservableObject {
     @Published var error: AuthError?
     @Published var signInMethod: String = "Unknown"
     @Published var isLoading: Bool = false
+    @Published var isCheckingSession: Bool = true
+    @Published var showNewPasswordForm: Bool = false
+    @Published var infoMessage: String?
+    @Published var pendingConfirmation: Bool = false
 
     private let authRepository: AuthRepositoryProtocol
 
@@ -34,6 +38,7 @@ class AuthenticationViewModel: ObservableObject {
     }
 
     private func checkAuthenticationState() async {
+        defer { isCheckingSession = false }
         self.currentUser = await authRepository.getCurrentUser()
 
         if let user = currentUser {
@@ -53,7 +58,7 @@ class AuthenticationViewModel: ObservableObject {
         do {
             switch loginOption {
             case .signInWithApple:
-                try await signInWithApple()
+                break // Apple se maneja desde el botón nativo.
             case let .emailAndPassword(email, password):
                 try await signInWithEmail(email: email, password: password)
             case .signInWithGoogle:
@@ -83,8 +88,26 @@ class AuthenticationViewModel: ObservableObject {
         self.currentUser = try await authRepository.signInWithGoogle()
     }
 
-    func signInWithApple() async throws {
-        /* Sin cambios: sigue pendiente como en Firebase. */
+    func signInWithApple(idToken: String, nonce: String) async {
+        isLoading = true
+        error = nil
+        defer { isLoading = false }
+
+        do {
+            currentUser = try await authRepository.signInWithApple(
+                idToken: idToken,
+                nonce: nonce
+            )
+            state = .signedIn
+            if let user = currentUser {
+                determineSignInMethod(for: user)
+            }
+            UserDefaults.standard.set(true, forKey: "isLoggedIn")
+        } catch let authError as AuthError {
+            self.error = authError
+        } catch {
+            self.error = .signInFailed(description: error.localizedDescription)
+        }
     }
 
     func sendEmailVerification() async {
@@ -98,6 +121,81 @@ class AuthenticationViewModel: ObservableObject {
         }
 
         isLoading = false
+    }
+
+    func signUp(email: String, password: String) async {
+        isLoading = true
+        error = nil
+        infoMessage = nil
+        pendingConfirmation = false
+        defer { isLoading = false }
+
+        do {
+            if let user = try await authRepository.signUpWithEmail(
+                email: email,
+                password: password
+            ) {
+                currentUser = user
+                state = .signedIn
+                determineSignInMethod(for: user)
+                UserDefaults.standard.set(true, forKey: "isLoggedIn")
+            } else {
+                pendingConfirmation = true
+                infoMessage = "Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión."
+            }
+        } catch let authError as AuthError {
+            self.error = authError
+        } catch {
+            self.error = .signUpFailed(description: error.localizedDescription)
+        }
+    }
+
+    func sendPasswordReset(email: String) async -> Bool {
+        isLoading = true
+        error = nil
+        defer { isLoading = false }
+
+        do {
+            try await authRepository.sendPasswordReset(email: email)
+            return true
+        } catch let authError as AuthError {
+            self.error = authError
+            return false
+        } catch {
+            self.error = .signInFailed(description: error.localizedDescription)
+            return false
+        }
+    }
+
+    func handlePasswordResetURL(_ url: URL) async {
+        do {
+            try await authRepository.sessionFromURL(url)
+            showNewPasswordForm = true
+        } catch let authError as AuthError {
+            self.error = authError
+        } catch {
+            self.error = .signInFailed(description: error.localizedDescription)
+        }
+    }
+
+    func updatePassword(_ newPassword: String) async -> Bool {
+        isLoading = true
+        error = nil
+        defer { isLoading = false }
+
+        do {
+            try await authRepository.updatePassword(newPassword)
+            showNewPasswordForm = false
+            // Cierra la sesión de recuperación para entrar con la nueva.
+            await signOut()
+            return true
+        } catch let authError as AuthError {
+            self.error = authError
+            return false
+        } catch {
+            self.error = .signInFailed(description: error.localizedDescription)
+            return false
+        }
     }
 
     func signOut() async {
